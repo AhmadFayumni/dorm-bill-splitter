@@ -1,0 +1,39 @@
+name: CI-CD
+
+# WHEN does this pipeline run?
+on:
+  push:
+    branches: [main]      # every push/merge to main -> test + deploy
+  pull_request:           # every PR -> test only
+  workflow_dispatch:      # adds a "Run workflow" button in the Actions tab
+
+jobs:
+  # ---------- CI: build + test ----------
+  test:
+    runs-on: ubuntu-latest          # GitHub gives a fresh Linux VM
+    steps:
+      - uses: actions/checkout@v4   # pull your code onto the VM
+      - uses: actions/setup-node@v4 # install Node.js
+        with:
+          node-version: 22
+      - run: npm test               # if any test fails, pipeline stops here
+
+  # ---------- CD: deploy ----------
+  deploy:
+    needs: test                              # only runs if "test" passed
+    if: github.event_name != 'pull_request'  # never deploy from a PR
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write      # allowed to publish to GitHub Pages
+      id-token: write   # proves identity to Pages (OIDC), no stored secrets
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public                       # only the website folder goes live
+      - id: deployment
+        uses: actions/deploy-pages@v4
