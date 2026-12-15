@@ -11,7 +11,7 @@ export function splitBill(totalRM, people) {
   }
 
   const totalSen = Math.round(totalRM * 100);
-  const base = Math.round(totalSen / people);
+  const base = Math.floor(totalSen / people);
   const leftover = totalSen - base * people; // a few extra sen
 
   const shares = [];
