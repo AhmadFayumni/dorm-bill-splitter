@@ -67,3 +67,5 @@ After this, GitHub blocks merging any PR whose tests fail.
 - Add a feature: split by **days stayed** (someone away 10 days pays less). Write the tests first, then the code.
 - Add a manual approval: Settings → Environments → `github-pages` → Required reviewers → yourself.
 - Add a scheduled run: `schedule: - cron: "0 0 * * 1"` (every Monday 8am MYT = 00:00 UTC).
+
+Branch protection enabled in Lab 4.
